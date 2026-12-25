@@ -1,17 +1,20 @@
 # Morse Converter
 
-Morse Converter giúp bạn **viết tin nhắn bằng mã Morse** hoặc **đọc lại tin nhắn đã mã hóa**. Bạn chọn file chứa tin nhắn và đặt tên cho file kết quả. Chương trình tự nhận biết nội dung để chọn chiều chuyển đổi.
+Morse Converter tự động chuyển đổi giữa văn bản và mã Morse trong file.
+
+```mermaid
+flowchart TD
+    A["Input · File cần đọc và tên file để lưu kết quả"] --> B{"Process · Nội dung file là gì?"}
+    B -->|Văn bản| C["Mã hóa thành Morse"]
+    B -->|Morse| D["Giải mã thành văn bản"]
+    C --> E["Output · File chứa bản dịch"]
+    D --> E
+```
 
 | File bạn cung cấp | File chương trình tạo |
 |---|---|
 | Văn bản chứa `SOS 01` | Mã Morse `... --- ... / ----- .----` |
 | Mã Morse `... --- ... / ----- .----` | Văn bản `sos 01` |
-
-```text
-[File cần đọc] → [Nhận dạng nội dung] → [Chuyển đổi] → [File kết quả]
-                                       Văn bản → Morse
-                                       Morse → Văn bản
-```
 
 ## Quy tắc chuyển đổi
 
@@ -23,6 +26,8 @@ Morse Converter giúp bạn **viết tin nhắn bằng mã Morse** hoặc **đ�
 - Chương trình giữ các dòng riêng biệt và gộp khoảng trắng giữa các từ.
 
 ## Các bước chạy chương trình
+
+Tải [morse.exe](https://github.com/hathuy2494/morse-converter/raw/main/morse.exe) về máy Windows rồi làm theo các bước dưới đây.
 
 1. **Chuẩn bị file cần đọc.** Trong thư mục chứa `morse.exe`, dùng Notepad tạo file `input.txt` chứa dòng `SOS 01` rồi lưu lại. Nếu đã có file Morse, bạn cũng có thể dùng file đó.
 2. **Mở cửa sổ nhập lệnh.** Trong File Explorer, mở thư mục chứa `morse.exe`, gõ `powershell` vào thanh địa chỉ rồi nhấn Enter.
