@@ -1,0 +1,12 @@
+*.exe
+*.o
+/.vscode/
+/site-source/
+/Tai-lieu/
+/*.pdf
+/*.docx
+/LOG.md
+/TODO_Morse.md
+/input.txt
+/code.txt
+/output.txt
