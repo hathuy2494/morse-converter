@@ -1,41 +1,46 @@
 # Morse Converter
 
-Chương trình dòng lệnh viết bằng C cho bài tập nhóm HW03 môn Kỹ thuật lập trình. Chương trình đọc một file, tự chọn chiều chuyển đổi giữa văn bản và mã Morse rồi ghi kết quả vào file bạn chỉ định.
+Morse Converter giúp bạn **viết tin nhắn bằng mã Morse** hoặc **đọc lại tin nhắn đã mã hóa**. Bạn chọn file chứa tin nhắn và đặt tên cho file kết quả. Chương trình tự nhận biết nội dung để chọn chiều chuyển đổi.
 
-## Chạy thử trên Windows
+| File bạn cung cấp | File chương trình tạo |
+|---|---|
+| Văn bản chứa `SOS 01` | Mã Morse `... --- ... / ----- .----` |
+| Mã Morse `... --- ... / ----- .----` | Văn bản `sos 01` |
 
-Bạn cần GCC hỗ trợ C11. Mở PowerShell trong thư mục chứa `morse.c` và biên dịch.
-
-```powershell
-gcc -std=c11 -Wall -Wextra -Wpedantic morse.c -o morse.exe
+```text
+[File cần đọc] → [Nhận dạng nội dung] → [Chuyển đổi] → [File kết quả]
+                                       Văn bản → Morse
+                                       Morse → Văn bản
 ```
-
-Tạo file văn bản, mã hóa rồi đọc kết quả.
-
-```powershell
-Set-Content input.txt 'SOS 01' -Encoding ascii
-.\morse.exe input.txt code.txt
-Get-Content code.txt
-```
-
-Kết quả trong `code.txt` là `... --- ... / ----- .----`. Dấu cách tách các ký tự, dấu `/` tách các từ.
-
-Để giải mã, dùng file Morse làm đầu vào.
-
-```powershell
-.\morse.exe code.txt output.txt
-Get-Content output.txt
-```
-
-Bạn sẽ thấy `sos 01` vì chương trình luôn giải mã chữ cái thành chữ thường.
 
 ## Quy tắc chuyển đổi
 
+- Trong mã Morse, dấu cách ngăn các ký tự và dấu / ngăn các từ. Khi dịch về văn bản, chữ cái được viết thường.
 - Dùng hai tên file khác nhau để tránh mất dữ liệu. Nếu file đích đã tồn tại, nhập `y` để ghi đè hoặc `n` để giữ file cũ.
 - Nếu toàn bộ file chỉ chứa `.`, `-`, `/` và ký tự trắng, chương trình sẽ giải mã Morse. Ví dụ, file chỉ chứa `...` cho kết quả `s`.
 - Với văn bản, chương trình hỗ trợ chữ cái tiếng Anh, chữ số và các dấu `.`, `,`, `?`, `:`, `-`. Hãy dùng văn bản ASCII. Chương trình báo số dòng và bỏ qua ký tự ngoài bảng mã.
 - Khi giải mã, cụm tám dấu chấm `........` cho ra `#`. Cụm mã sai được thay bằng `*` và chương trình báo số dòng.
 - Chương trình giữ các dòng riêng biệt và gộp khoảng trắng giữa các từ.
+
+## Các bước chạy chương trình
+
+1. **Chuẩn bị file cần đọc.** Trong thư mục chứa `morse.exe`, dùng Notepad tạo file `input.txt` chứa dòng `SOS 01` rồi lưu lại. Nếu đã có file Morse, bạn cũng có thể dùng file đó.
+2. **Mở cửa sổ nhập lệnh.** Trong File Explorer, mở thư mục chứa `morse.exe`, gõ `powershell` vào thanh địa chỉ rồi nhấn Enter.
+3. **Chọn nơi lưu kết quả.** Gõ lệnh dưới đây rồi nhấn Enter. Tên thứ nhất là file cần đọc. Tên thứ hai là tên bạn chọn để lưu kết quả. Chương trình tự tạo `code.txt` nếu file này chưa có.
+
+   ```powershell
+   .\morse.exe input.txt code.txt
+   ```
+
+   Nếu chương trình hỏi có ghi đè không, nhập `n` để giữ file cũ hoặc `y` để thay nội dung, rồi nhấn Enter.
+
+4. **Xem kết quả.** Mở `code.txt` bằng Notepad. Với ví dụ trên, bạn sẽ thấy `... --- ... / ----- .----`. Khi dịch thành công, chương trình ghi kết quả vào file và màn hình trở về dấu nhắc lệnh.
+
+5. **Dịch ngược khi cần.** Dùng `code.txt` làm file cần đọc và chọn tên mới để lưu văn bản. Sau khi chạy lệnh sau, mở `output.txt` để xem chữ `sos 01`.
+
+   ```powershell
+   .\morse.exe code.txt output.txt
+   ```
 
 ## Đọc mã nguồn
 
