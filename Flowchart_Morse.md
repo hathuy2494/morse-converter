@@ -1,40 +1,51 @@
-# Lưu đồ chuyển đổi giữa văn bản và mã Morse
-
-## 1. Input – Process – Output
-
-Ví dụ chạy chương trình với lệnh `morse myinput.dat conver.txt`.
-
-| Giai đoạn | Chương trình xử lý thế nào? |
-|---|---|
-| **Input · Đầu vào** | File `myinput.dat` chứa `SOS`. Bạn chọn tên `conver.txt` để lưu kết quả. |
-| **Process · Xử lý** | Chương trình kiểm tra cả file, nhận ra đây là văn bản và đổi từng chữ sang mã Morse. |
-| **Output · Đầu ra** | File `conver.txt` chứa `... --- ...`. Nếu có lỗi, chương trình báo trên màn hình. |
-
-## 2. Từ lúc gõ lệnh đến lúc có file kết quả
+# Luồng thực thi morse.c
 
 ```mermaid
 flowchart TD
-    start([Chạy morse]) --> args{"Có đủ tên file cần đọc và tên file để lưu?"}
-    args -->|Không| usage[Hiện cách dùng] --> stop([Kết thúc])
-    args -->|Có| openFile{Mở được file cần đọc?}
-    openFile -->|Không| error[Báo tên file không mở được] --> stop
-    openFile -->|Có| scan[Kiểm tra nội dung cả file]
-    scan --> exists{File kết quả đã tồn tại?}
-    exists -->|Có| ask{Người dùng đồng ý ghi đè bằng y?}
-    ask -->|Không| stop
-    ask -->|Có| outputFile{Mở được file để ghi?}
-    exists -->|Không| outputFile
-    outputFile -->|Không| error
-    outputFile -->|Có| typeFile{"File chỉ chứa chấm, gạch ngang,<br/>gạch chéo và khoảng trắng?"}
-    typeFile -->|Không| encode["Văn bản → Morse<br/>Đổi từng ký tự thành mã"]
-    typeFile -->|Có| decode["Morse → Văn bản<br/>Đổi từng cụm mã thành ký tự"]
-    encode --> save[Ghi từng dòng vào file kết quả] --> stop
-    decode --> save
+    A(["main(argc, argv)"]) --> B{"argc == 3?"}
+    B -->|Không| U["fprintf(stderr, Usage)"] --> F([EXIT_FAILURE])
+    B -->|Có| C["vao = moTepVao(argv[1])<br/>fopen: rb"]
+    C -->|NULL| V["Báo lỗi mở file"] --> F
+    C -->|Thành công| D["nhanDangTep(vao)<br/>loai = MORSE"]
+    D --> R["c = fgetc(vao)"]
+    R -->|EOF| W["Kiểm tra ferror và fseek về đầu file"]
+    R -->|Khác EOF| T{"c là . - / hoặc isspace(c)?"}
+    T -->|Có| R
+    T -->|Không| L["loai = VAN_BAN"] --> W
+    W -->|Lỗi| H["fclose(vao)"] --> F
+    W -->|Thành công| P["chuanBiTepRa(argv[2], &huy)<br/>huy = 0"]
+    P --> Q{"stat trả về 0?"}
+    Q -->|Có| Y{"In cảnh báo và đọc bằng fgets<br/>Câu trả lời là y?"}
+    Y -->|Không| N["huy = 1<br/>fclose(vao)"] --> S([EXIT_SUCCESS])
+    Y -->|Có| O["ra = fopen(argv[2], w)"]
+    Q -->|Không| O
+    O -->|NULL| E["Báo lỗi mở file"] --> H
+    O -->|Thành công| K{"loai == MORSE?"}
+    K -->|Không| M["maHoaVanBan(vao, ra)<br/>dong = 1, daGhi = sangTu = 0"]
+    M --> M1["c = fgetc(vao)"]
+    M1 -->|EOF| M2["Trả !ferror(vao)"]
+    M1 -->|Xuống dòng| M3["Ghi xuống dòng, tăng dong<br/>daGhi = sangTu = 0"] --> M1
+    M1 -->|Khoảng trắng khác| M4["sangTu = daGhi"] --> M1
+    M1 -->|Còn lại| M5["ma = doiKyTuSangMorse(tolower(c))<br/>Tra bangMorse theo kyTu"]
+    M5 -->|NULL| M6["Báo ký tự sai và dong"] --> M1
+    M5 -->|Có mã| M7["Nếu daGhi, ghi dấu cách hoặc / theo sangTu<br/>Ghi ma, đặt daGhi = 1, sangTu = 0"] --> M1
+    K -->|Có| G["giaiMaMorse(vao, ra)<br/>Khởi tạo cum rỗng, thanhCong = 0"]
+    G --> G1["c = fgetc(vao)"]
+    G1 -->|Lỗi đọc| G9["free(cum) và trả thanhCong"]
+    G1 -->|Chấm hoặc gạch| G2["Tăng vùng nhớ nếu cần<br/>cum[dai++] = c"] --> G1
+    G1 -->|Còn lại kể cả EOF| G3{"dai > 0?"}
+    G3 -->|Có| G4["Kết thúc chuỗi cum<br/>kyTu = doiMorseSangKyTu(cum)<br/>Tám chấm trả #, còn lại tra bangMorse"]
+    G4 -->|EOF| G5["Báo cụm sai và dong<br/>kyTu = *"] --> G6
+    G4 -->|Tìm thấy| G6["Nếu sangTu, ghi dấu cách<br/>Ghi kyTu, đặt dai = sangTu = 0, daGhi = 1"]
+    G6 --> G7{"Giá trị c"}
+    G3 -->|Không| G7
+    G7 -->|EOF| G8["thanhCong = 1"] --> G9
+    G7 -->|Dấu /| G10["sangTu = daGhi"] --> G1
+    G7 -->|Xuống dòng| G11["Ghi xuống dòng, tăng dong<br/>daGhi = sangTu = 0"] --> G1
+    G7 -->|Khoảng trắng khác| G1
+    M3 & M7 -->|Lỗi ghi| M0["Trả 0"]
+    G2 & G6 & G11 -->|Lỗi cấp phát hoặc ghi| G9
+    M0 & M2 & G9 --> Z["main nhận thanhCong<br/>Nếu fclose(ra) lỗi, đặt thanhCong = 0<br/>fclose(vao)"]
+    Z -->|thanhCong khác 0| S
+    Z -->|thanhCong bằng 0| F
 ```
-
-| Chiều dịch | Cách xử lý |
-|---|---|
-| Văn bản → Morse | Dùng dấu cách giữa các mã và dấu / giữa các từ. Bỏ qua ký tự ngoài bảng và báo số dòng. |
-| Morse → Văn bản | Dùng chữ thường và dấu cách giữa các từ. Đổi `........` thành `#`. Với cụm sai, ghi `*` và báo số dòng. |
-
-Cả hai chiều đều giữ dòng trống và vị trí xuống dòng. Nếu dòng đầu là `...` nhưng dòng sau có chữ `A`, chương trình mã hóa cả file như văn bản.
